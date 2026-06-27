@@ -28,12 +28,25 @@ function renderStars(rating) {
   return '★'.repeat(filled) + '☆'.repeat(5 - filled);
 }
 
+function hasKoreanTitle(movie) {
+  if (movie.original_language === 'ko') return true;
+  return /[\uAC00-\uD7A3]/.test(movie.title);
+}
+
+function hasOverview(movie) {
+  return typeof movie.overview === 'string' && movie.overview.trim().length > 0;
+}
+
+function filterMovies(list) {
+  return list.filter((movie) => hasKoreanTitle(movie) && hasOverview(movie));
+}
+
 async function fetchMovies() {
   if (!TMDB_API_KEY || TMDB_API_KEY === 'YOUR_API_KEY_HERE') {
     throw new Error('API_KEY_MISSING');
   }
 
-  const url = `${API_BASE}/movie/now_playing?api_key=${TMDB_API_KEY}&language=ko-KR&page=1`;
+  const url = `${API_BASE}/movie/now_playing?api_key=${TMDB_API_KEY}&language=ko-KR&region=KR&page=1`;
   const res = await fetch(url);
 
   if (!res.ok) {
@@ -41,14 +54,14 @@ async function fetchMovies() {
   }
 
   const data = await res.json();
-  return data.results || [];
+  return filterMovies(data.results || []);
 }
 
 function setHero(movie) {
   if (!movie) return;
 
   heroTitle.textContent = movie.title;
-  heroOverview.textContent = movie.overview || '줄거리 정보가 없습니다.';
+  heroOverview.textContent = movie.overview;
   heroMeta.innerHTML = `
     <span>${formatDate(movie.release_date)}</span>
     <span class="divider">|</span>
@@ -113,7 +126,7 @@ function openModal(movie) {
           <span class="divider">|</span>
           <span>${renderStars(movie.vote_average)} ${movie.vote_average.toFixed(1)}</span>
         </div>
-        <p class="modal-overview">${movie.overview || '줄거리 정보가 없습니다.'}</p>
+        <p class="modal-overview">${movie.overview}</p>
       </div>
     </div>
   `;
@@ -152,7 +165,7 @@ async function init() {
     movies = await fetchMovies();
 
     if (movies.length === 0) {
-      showError('현재 상영 중인 영화가 없습니다.');
+      showError('한글 제목과 줄거리가 모두 있는 상영 중인 영화가 없습니다.');
       return;
     }
 
