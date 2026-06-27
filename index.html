@@ -6,39 +6,43 @@
   <title>CINÉMA — Now Playing</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="header">
+  <header class="header" id="header">
     <nav class="nav">
-      <a href="#" class="logo">CINÉMA</a>
-      <ul class="nav-links">
-        <li><a href="#" class="active">Now Playing</a></li>
-        <li><a href="#movies">Collection</a></li>
-      </ul>
+      <div class="nav-left">
+        <a href="#" class="logo">CINÉMA</a>
+        <ul class="nav-links">
+          <li><a href="#" class="active">홈</a></li>
+          <li><a href="#movies">현재 상영</a></li>
+        </ul>
+      </div>
     </nav>
   </header>
 
   <main>
     <section class="hero" id="hero">
-      <div class="hero-content">
-        <p class="hero-label">Now Playing</p>
-        <h1 class="hero-title" id="hero-title">Loading…</h1>
-        <p class="hero-overview" id="hero-overview"></p>
-        <div class="hero-meta" id="hero-meta"></div>
-      </div>
       <div class="hero-backdrop" id="hero-backdrop"></div>
+      <div class="hero-vignette"></div>
+      <div class="hero-content">
+        <p class="hero-label">NOW PLAYING</p>
+        <h1 class="hero-title" id="hero-title">Loading…</h1>
+        <div class="hero-meta" id="hero-meta"></div>
+        <p class="hero-overview" id="hero-overview"></p>
+        <div class="hero-actions">
+          <button class="btn btn-play" id="hero-play" type="button">▶ 재생</button>
+          <button class="btn btn-info" id="hero-info" type="button">ⓘ 상세 정보</button>
+        </div>
+      </div>
     </section>
 
     <section class="movies-section" id="movies">
-      <div class="section-header">
-        <h2>Current Selection</h2>
-        <p class="section-subtitle">Curated films now in theaters</p>
-      </div>
-      <div class="movies-grid" id="movies-grid">
+      <h2 class="section-title">지금 상영 중</h2>
+      <div class="movies-row" id="movies-grid">
         <div class="loading-state" id="loading">
-          <span class="loading-bar"></span>
+          <span class="loading-spinner"></span>
         </div>
       </div>
     </section>

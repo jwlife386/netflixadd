@@ -4,11 +4,14 @@ const ANIMATION_GENRE_ID = 16;
 
 let movies = [];
 let genreMap = {};
+let featuredMovie = null;
 
 const heroTitle = document.getElementById('hero-title');
 const heroOverview = document.getElementById('hero-overview');
 const heroMeta = document.getElementById('hero-meta');
 const heroBackdrop = document.getElementById('hero-backdrop');
+const heroInfo = document.getElementById('hero-info');
+const header = document.getElementById('header');
 const moviesGrid = document.getElementById('movies-grid');
 const modal = document.getElementById('modal');
 const modalBody = document.getElementById('modal-body');
@@ -134,6 +137,7 @@ async function fetchMovies() {
 function setHero(movie) {
   if (!movie) return;
 
+  featuredMovie = movie;
   heroTitle.textContent = movie.title;
   heroOverview.textContent = movie.overview;
   heroMeta.innerHTML = renderMetaLine(movie.genre_ids, movie.release_date, movie.vote_average);
@@ -150,7 +154,7 @@ function createMovieCard(movie, index) {
 
   const poster = posterUrl(movie.poster_path);
   const imgSrc = poster || 'data:image/svg+xml,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"><rect fill="#f5f5f5" width="300" height="450"/><text x="150" y="225" text-anchor="middle" fill="#ccc" font-family="sans-serif" font-size="14">No Image</text></svg>'
+    '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"><rect fill="#2f2f2f" width="300" height="450"/><text x="150" y="225" text-anchor="middle" fill="#808080" font-family="sans-serif" font-size="14">No Image</text></svg>'
   );
 
   const genre = formatGenres(movie.genre_ids);
@@ -159,7 +163,7 @@ function createMovieCard(movie, index) {
     <div class="movie-poster">
       <img src="${imgSrc}" alt="${movie.title}" loading="lazy">
       <div class="movie-overlay">
-        <span class="view-detail">View Detail</span>
+        <span class="view-detail">상세 정보</span>
       </div>
     </div>
     <div class="movie-info">
@@ -194,7 +198,7 @@ async function openModal(movie) {
     <div class="modal-inner">
       ${poster ? `<img class="modal-poster" src="${poster}" alt="${movie.title}">` : ''}
       <div class="modal-details">
-        <p class="modal-label">Now Playing</p>
+        <p class="modal-label">NOW PLAYING</p>
         <h2>${movie.title}</h2>
         <div class="modal-meta">
           ${renderMetaLine(movie.genre_ids, movie.release_date, movie.vote_average)}
@@ -239,8 +243,14 @@ function showError(message) {
 
 modalOverlay.addEventListener('click', closeModal);
 modalClose.addEventListener('click', closeModal);
+heroInfo.addEventListener('click', () => {
+  if (featuredMovie) openModal(featuredMovie);
+});
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+});
+window.addEventListener('scroll', () => {
+  header.classList.toggle('scrolled', window.scrollY > 50);
 });
 
 async function init() {
