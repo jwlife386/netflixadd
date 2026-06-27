@@ -1,7 +1,9 @@
 const API_BASE = 'https://api.themoviedb.org/3';
 const IMAGE_BASE = 'https://image.tmdb.org/t/p';
+const ANIMATION_GENRE_ID = 16;
 
 let movies = [];
+let genreMap = {};
 
 const heroTitle = document.getElementById('hero-title');
 const heroOverview = document.getElementById('hero-overview');
@@ -51,6 +53,68 @@ function filterMovies(list) {
   return list.filter((movie) => hasKoreanTitle(movie) && hasOverview(movie));
 }
 
+function formatGenres(genreIds) {
+  if (!genreIds || genreIds.length === 0) return '';
+  return genreIds.map((id) => genreMap[id]).filter(Boolean).join(' · ');
+}
+
+function isAnimation(genreIds) {
+  return Array.isArray(genreIds) && genreIds.includes(ANIMATION_GENRE_ID);
+}
+
+async function fetchGenres() {
+  const url = `${API_BASE}/genre/movie/list?api_key=${TMDB_API_KEY}&language=ko-KR`;
+  const res = await fetch(url);
+  if (!res.ok) return;
+  const data = await res.json();
+  genreMap = Object.fromEntries(data.genres.map((g) => [g.id, g.name]));
+}
+
+async function fetchCredits(movieId) {
+  const url = `${API_BASE}/movie/${movieId}/credits?api_key=${TMDB_API_KEY}&language=ko-KR`;
+  const res = await fetch(url);
+  if (!res.ok) return null;
+  return res.json();
+}
+
+function renderMetaLine(genreIds, releaseDate, rating) {
+  const genre = formatGenres(genreIds);
+  const parts = [];
+
+  if (genre) parts.push(`<span class="meta-genre">${genre}</span>`);
+  if (releaseDate) parts.push(`<span>${formatDate(releaseDate)}</span>`);
+  if (rating !== undefined) {
+    parts.push(`<span>${renderStars(rating)} ${rating.toFixed(1)}</span>`);
+  }
+
+  return parts.join('<span class="divider">|</span>');
+}
+
+function renderCreditsHtml(credits, genreIds) {
+  if (!credits) return '';
+
+  const directors = credits.crew
+    .filter((person) => person.job === 'Director')
+    .map((person) => person.name);
+
+  const cast = credits.cast.slice(0, 6).map((person) => person.name);
+  const castLabel = isAnimation(genreIds) ? '성우' : '주연';
+  const rows = [];
+
+  if (directors.length) {
+    rows.push(
+      `<p class="modal-credit-row"><span class="credit-label">감독</span><span>${directors.join(', ')}</span></p>`
+    );
+  }
+  if (cast.length) {
+    rows.push(
+      `<p class="modal-credit-row"><span class="credit-label">${castLabel}</span><span>${cast.join(', ')}</span></p>`
+    );
+  }
+
+  return rows.length ? `<div class="modal-credits">${rows.join('')}</div>` : '';
+}
+
 async function fetchMovies() {
   if (!TMDB_API_KEY || TMDB_API_KEY === 'YOUR_API_KEY_HERE') {
     throw new Error('API_KEY_MISSING');
@@ -72,11 +136,7 @@ function setHero(movie) {
 
   heroTitle.textContent = movie.title;
   heroOverview.textContent = movie.overview;
-  heroMeta.innerHTML = `
-    <span>${formatDate(movie.release_date)}</span>
-    <span class="divider">|</span>
-    <span>${renderStars(movie.vote_average)} ${movie.vote_average.toFixed(1)}</span>
-  `;
+  heroMeta.innerHTML = renderMetaLine(movie.genre_ids, movie.release_date, movie.vote_average);
 
   if (movie.backdrop_path) {
     heroBackdrop.style.backgroundImage = `url(${posterUrl(movie.backdrop_path, 'original')})`;
@@ -93,6 +153,8 @@ function createMovieCard(movie, index) {
     '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"><rect fill="#f5f5f5" width="300" height="450"/><text x="150" y="225" text-anchor="middle" fill="#ccc" font-family="sans-serif" font-size="14">No Image</text></svg>'
   );
 
+  const genre = formatGenres(movie.genre_ids);
+
   card.innerHTML = `
     <div class="movie-poster">
       <img src="${imgSrc}" alt="${movie.title}" loading="lazy">
@@ -102,7 +164,10 @@ function createMovieCard(movie, index) {
     </div>
     <div class="movie-info">
       <h3>${movie.title}</h3>
-      <p class="movie-date">${formatDate(movie.release_date)}</p>
+      <p class="movie-meta">
+        ${genre ? `<span class="movie-genre">${genre}</span>` : ''}
+        <span class="movie-date">${formatDate(movie.release_date)}</span>
+      </p>
       <p class="movie-rating">${movie.vote_average.toFixed(1)}</p>
     </div>
   `;
@@ -120,7 +185,7 @@ function renderMovies(list) {
   });
 }
 
-function openModal(movie) {
+async function openModal(movie) {
   const poster = posterUrl(movie.poster_path, 'w780');
   const backdrop = posterUrl(movie.backdrop_path, 'original');
 
@@ -132,11 +197,12 @@ function openModal(movie) {
         <p class="modal-label">Now Playing</p>
         <h2>${movie.title}</h2>
         <div class="modal-meta">
-          <span>${formatDate(movie.release_date)}</span>
-          <span class="divider">|</span>
-          <span>${renderStars(movie.vote_average)} ${movie.vote_average.toFixed(1)}</span>
+          ${renderMetaLine(movie.genre_ids, movie.release_date, movie.vote_average)}
         </div>
         <p class="modal-overview">${movie.overview}</p>
+        <div class="modal-credits" id="modal-credits">
+          <p class="credits-loading">출연 정보 불러오는 중…</p>
+        </div>
       </div>
     </div>
   `;
@@ -144,6 +210,13 @@ function openModal(movie) {
   modal.classList.add('open');
   modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
+
+  const creditsEl = document.getElementById('modal-credits');
+  const credits = await fetchCredits(movie.id);
+
+  if (!creditsEl || !modal.classList.contains('open')) return;
+
+  creditsEl.innerHTML = renderCreditsHtml(credits, movie.genre_ids) || '';
 }
 
 function closeModal() {
@@ -172,6 +245,7 @@ document.addEventListener('keydown', (e) => {
 
 async function init() {
   try {
+    await fetchGenres();
     movies = await fetchMovies();
 
     if (movies.length === 0) {

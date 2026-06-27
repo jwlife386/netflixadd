@@ -159,7 +159,13 @@ img {
   color: var(--gray-mid);
 }
 
-.hero-meta .divider {
+.hero-meta .meta-genre,
+.modal-meta .meta-genre {
+  color: var(--gray-dark);
+}
+
+.hero-meta .divider,
+.modal-meta .divider {
   margin: 0 0.75rem;
   opacity: 0.4;
 }
@@ -269,6 +275,21 @@ img {
   font-weight: 500;
   margin-bottom: 0.25rem;
   line-height: 1.3;
+}
+
+.movie-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.15rem;
+}
+
+.movie-genre {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--gray-dark);
+  text-transform: uppercase;
 }
 
 .movie-date {
@@ -441,9 +462,38 @@ img {
   margin-bottom: 1.5rem;
 }
 
-.modal-meta .divider {
-  margin: 0 0.75rem;
-  opacity: 0.4;
+.modal-credits {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--gray-light);
+}
+
+.modal-credit-row {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.8rem;
+  line-height: 1.8;
+  margin-bottom: 0.5rem;
+}
+
+.modal-credit-row:last-child {
+  margin-bottom: 0;
+}
+
+.credit-label {
+  flex-shrink: 0;
+  min-width: 2.5rem;
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gray-mid);
+}
+
+.credits-loading {
+  font-size: 0.75rem;
+  color: var(--gray-mid);
+  letter-spacing: 0.05em;
 }
 
 .modal-overview {
