@@ -28,6 +28,16 @@ function renderStars(rating) {
   return '★'.repeat(filled) + '☆'.repeat(5 - filled);
 }
 
+const TITLE_OVERRIDES = {
+  1154538: '너버나 더밴드',
+};
+
+function applyTitleOverrides(list) {
+  return list.map((movie) =>
+    TITLE_OVERRIDES[movie.id] ? { ...movie, title: TITLE_OVERRIDES[movie.id] } : movie
+  );
+}
+
 function hasKoreanTitle(movie) {
   if (movie.original_language === 'ko') return true;
   return /[\uAC00-\uD7A3]/.test(movie.title);
@@ -54,7 +64,7 @@ async function fetchMovies() {
   }
 
   const data = await res.json();
-  return filterMovies(data.results || []);
+  return applyTitleOverrides(filterMovies(data.results || []));
 }
 
 function setHero(movie) {
